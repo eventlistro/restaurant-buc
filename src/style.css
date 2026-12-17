@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; }
   position: fixed; inset: 0 0 auto; z-index: 50;
   display: flex; align-items: center; gap: 28px;
   padding: 16px var(--gut);
-  transition: background-color .5s var(--ease), padding .5s var(--ease);
+  transition: background-color .5s var(--ease);
 }
 .bar.is-solid { background: rgba(20, 5, 15, .94); padding-block: 10px; }
 .bar__logo { display: flex; flex-direction: column; line-height: 1; text-decoration: none; margin-right: auto; }
