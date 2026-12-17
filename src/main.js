@@ -62,15 +62,16 @@ function loadClip(id, onProgress) {
         await new Promise((res) => {
           const img = new Image()
           img.decoding = 'async'
-          img.onload = () => ((clip.images[i] = img), res())
           img.onerror = res
           img.src = url(i)
+          // decodăm în fundal, ca primul drawImage să nu blocheze scroll-ul
+          img.decode().then(() => ((clip.images[i] = img), res()), res)
         })
         clip.loaded++
         onProgress?.()
       }
     }
-    Promise.all(Array.from({ length: 5 }, worker))
+    Promise.all(Array.from({ length: 4 }, worker))
   })
   return clip
 }
@@ -99,11 +100,21 @@ document.querySelectorAll('[data-scene]').forEach((section, index) => {
   let progress = 0
   let clip = null
   let raf = 0
+  let shown = null // ultimul cadru desenat: nu redesenăm dacă nu s-a schimbat
+  let lastW = 0
+  let lastH = 0
 
   const size = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 1.6)
-    canvas.width = Math.round(canvas.clientWidth * dpr)
-    canvas.height = Math.round(canvas.clientHeight * dpr)
+    // pânza nu are nevoie de mai mulți pixeli decât au cadrele (1600 desktop, 720 mobil)
+    const cw = canvas.clientWidth
+    const ch = canvas.clientHeight
+    const dpr = Math.min(devicePixelRatio || 1, 1.6, Math.max(1, (small() ? 720 : 1600) / cw))
+    const w = Math.round(cw * dpr)
+    const h = Math.round(ch * dpr)
+    if (w === lastW && h === lastH) return
+    canvas.width = lastW = w
+    canvas.height = lastH = h
+    shown = null
     draw()
   }
 
@@ -112,17 +123,20 @@ document.querySelectorAll('[data-scene]').forEach((section, index) => {
     const w = canvas.width
     const h = canvas.height
     const img = clip?.count ? nearestFrame(clip, Math.round(progress * (clip.count - 1))) : null
+    if (img === shown && img) return
+    shown = img
     if (!img) {
       ctx.fillStyle = '#14050f'
       ctx.fillRect(0, 0, w, h)
       return
     }
-    const r = Math.max(w / img.width, h / img.height) * (1.02 + progress * 0.04)
+    const r = Math.max(w / img.width, h / img.height)
     const dw = img.width * r
     const dh = img.height * r
     ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh)
   }
   const schedule = () => raf || (raf = requestAnimationFrame(draw))
+  const cueState = new Map()
 
   const start = () => {
     if (!clip) clip = loadClip(id, schedule)
@@ -131,8 +145,12 @@ document.querySelectorAll('[data-scene]').forEach((section, index) => {
   else new IntersectionObserver(([e], io) => e.isIntersecting && (start(), io.disconnect()), { rootMargin: '150% 0px' }).observe(section)
 
   const render = () => {
+    // zoom-ul lent se face pe GPU, nu prin redesenare
+    canvas.style.transform = `scale(${(1.02 + progress * 0.04).toFixed(4)})`
     for (const c of cues) {
-      const o = fade(progress, c.a, c.b)
+      const o = Math.round(fade(progress, c.a, c.b) * 100) / 100
+      if (cueState.get(c) === o) continue
+      cueState.set(c, o)
       c.el.style.opacity = o
       c.el.style.visibility = o > 0.01 ? 'visible' : 'hidden'
       if (!c.el.classList.contains('cue--side') || small()) c.el.style.translate = `0 ${(1 - o) * 18}px`
@@ -165,7 +183,10 @@ if (words) {
       end: 'bottom 45%',
       onUpdate: ({ progress }) => {
         const lit = progress * spans.length * 1.1
-        spans.forEach((s, i) => (s.style.opacity = Math.min(1, Math.max(0.16, lit - i + 0.16))))
+        spans.forEach((s, i) => {
+          const o = Math.round(Math.min(1, Math.max(0.16, lit - i + 0.16)) * 50) / 50
+          if (s._o !== o) s.style.opacity = s._o = o
+        })
       },
     })
 }

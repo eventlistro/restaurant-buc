@@ -45,7 +45,7 @@ button { font: inherit; color: inherit; }
 }
 .btn--gold { background: var(--gold); color: var(--pit); }
 .btn--gold:hover { background: var(--gold-hi); }
-.btn--line { border-color: rgba(242, 228, 207, .45); color: var(--cream); background: rgba(20, 5, 15, .35); backdrop-filter: blur(6px); }
+.btn--line { border-color: rgba(242, 228, 207, .45); color: var(--cream); background: rgba(20, 5, 15, .55); }
 .btn--line:hover { border-color: var(--gold); color: var(--gold-hi); }
 .link { text-decoration: underline; text-decoration-color: rgba(217, 164, 65, .6); text-underline-offset: 4px; }
 .link:hover { color: var(--gold-hi); }
@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; }
   padding: 16px var(--gut);
   transition: background-color .5s var(--ease), padding .5s var(--ease);
 }
-.bar.is-solid { background: rgba(20, 5, 15, .82); backdrop-filter: blur(14px); padding-block: 10px; }
+.bar.is-solid { background: rgba(20, 5, 15, .94); padding-block: 10px; }
 .bar__logo { display: flex; flex-direction: column; line-height: 1; text-decoration: none; margin-right: auto; }
 .bar__word { font: 700 30px/0.9 var(--serif); letter-spacing: .02em; font-variation-settings: 'opsz' 96; }
 .bar__sub { font: 500 11px/1 var(--sans); letter-spacing: .32em; margin-top: 5px; color: var(--mute); }
@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; }
 .rail {
   position: fixed; right: var(--gut); bottom: 28px; z-index: 40;
   display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
-  pointer-events: none; mix-blend-mode: difference; color: #fff;
+  pointer-events: none; color: var(--cream); text-shadow: 0 1px 3px rgba(20,5,15,.9);
 }
 .rail__act { font: italic 500 13px/1 var(--serif); opacity: .75; }
 .rail__title { font: 600 13px/1.2 var(--sans); letter-spacing: .04em; }
@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; }
 /* Scene video (scrub pe scroll) */
 .scene { position: relative; height: var(--len, 280vh); }
 .scene__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--pit); }
-.scene__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 50%; will-change: transform; }
 .scene__shade {
   position: absolute; inset: 0; pointer-events: none;
   background:
@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; }
   font: 500 clamp(30px, 4.4vw, 64px)/1.14 var(--serif);
   font-variation-settings: 'opsz' 72; text-wrap: balance;
 }
-.manifest__text .w { opacity: .16; transition: opacity .2s linear; }
+.manifest__text .w { opacity: .16; }
 .pillars { list-style: none; padding: 0; margin: clamp(80px, 12vh, 140px) auto 0; max-width: 1100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 64px); }
 .pillars h3 { margin: 0 0 8px; font: 600 24px/1.2 var(--serif); color: var(--gold-hi); }
 .pillars p { margin: 0; color: var(--mute); max-width: 30ch; }
@@ -137,14 +137,13 @@ button { font: inherit; color: inherit; }
 .cast__pin { padding: clamp(90px, 14vh, 140px) 0 clamp(60px, 10vh, 100px); overflow: hidden; }
 .cast__head { padding: 0 var(--gut); max-width: 760px; }
 .cast__lede { margin: 0; color: var(--mute); max-width: 40ch; }
-.cast__track { list-style: none; margin: clamp(36px, 6vh, 64px) 0 0; padding: 0 var(--gut); display: flex; gap: clamp(28px, 4vw, 64px); width: max-content; }
+.cast__track { list-style: none; margin: clamp(36px, 6vh, 64px) 0 0; padding: 0 var(--gut); display: flex; gap: clamp(28px, 4vw, 64px); width: max-content; will-change: transform; }
 .dish { width: clamp(280px, 34vw, 520px); flex: none; }
 .dish img {
   width: 100%; aspect-ratio: 3 / 2; object-fit: cover;
   /* farfuria intră în lumina unui spot: marginile studioului se topesc în întuneric */
   -webkit-mask-image: radial-gradient(ellipse 52% 56% at 50% 52%, #000 62%, transparent 100%);
   mask-image: radial-gradient(ellipse 52% 56% at 50% 52%, #000 62%, transparent 100%);
-  filter: saturate(1.05) contrast(1.04);
 }
 .dish h3 { margin: 6px 0 6px; font: 600 clamp(22px, 2vw, 28px)/1.15 var(--serif); }
 .dish p { margin: 0 0 10px; color: var(--mute); font-size: 15px; max-width: 36ch; }
