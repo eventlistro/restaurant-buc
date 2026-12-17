@@ -1,0 +1,8 @@
+node_modules
+dist
+_source
+clips
+.DS_Store
+.vercel
+.impeccable
+PLAN.md
